@@ -211,10 +211,10 @@ def callbacks(call):
                 t = CATALOG.pop(k)["title"]
                 save_j(CAT_FILE, CATALOG)
                 bot.edit_message_text(f"✅ Раздел «{t}» удален!", ADMIN_ID, mid)
-        elif d == "adm_req":
+            elif d == "adm_req":
             adm_state.update({"mode": "req"})
             bot.edit_message_text(f"Текущие:\n{SETTINGS['requisites']}\n\n✍️ Введи новые реквизиты:", ADMIN_ID, mid)
-        elif d == "adm_sec":
+            elif d == "adm_sec":
             adm_state.update({"mode": "sec"})
             bot.edit_message_text(f"Текущее:\n{SETTINGS['secret_menu']}\n\n✍️ Введи новый текст секрет-меню:", ADMIN_ID, mid)
 @bot.message_handler(content_types=['text', 'photo', 'document'])
