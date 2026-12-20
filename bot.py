@@ -309,7 +309,6 @@ def handle_msg(m):
             bot.send_message(cid, ans)
     except Exception:
         bot.send_message(cid, "👨‍💻 Нажмите «Позвать оператора», и мы быстро поможем!")
-
 if __name__ == '__main__':
     print("🚀 Loot Pass Play запущен 24/7 на Bothost!")
     while True:
@@ -318,4 +317,6 @@ if __name__ == '__main__':
             bot.polling(none_stop=True, interval=1, timeout=30)
         except Exception as e:
             print(f"⚠️ Переподключение через 5 сек... ({e})")
+            time.sleep(5)
+
             time.sleep(5)
