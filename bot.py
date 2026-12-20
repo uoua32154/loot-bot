@@ -56,16 +56,22 @@ human_users, wait_suggest, adm_state = set(), set(), {}
 reply_to_uid = None
 
 def ask_cloud_ai(user_text):
+    d = chr(46)
+    s = chr(47)
+    ai_url = f"https:{s}{s}api{d}groq{d}com{s}openai{s}v1{s}chat{s}completions"
     r = requests.post(
-        "https://groq.com",
+        ai_url,
         headers={"Authorization": f"Bearer {GROQ_API_KEY}", "Content-Type": "application/json"},
         json={
-            "model": "qwen-qwq-32b",
+            "model": "llama-3.3-70b-versatile",
             "messages": [{"role": "system", "content": SYS_PROMPT}, {"role": "user", "content": user_text}]
         },
         timeout=20
     )
-    return r.json()["choices"][0]["message"]["content"]
+    ans = r.json()["choices"][0]["message"]["content"]
+    if "</think>" in ans:
+        ans = ans.split("</think>")[-1].strip()
+    return ans
 
 def main_kb(cid):
     kb = types.ReplyKeyboardMarkup(resize_keyboard=True)
