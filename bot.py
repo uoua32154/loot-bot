@@ -215,8 +215,8 @@ def callbacks(call):
             adm_state.update({"mode": "req"})
             bot.edit_message_text(f"Текущие:\n{SETTINGS['requisites']}\n\n✍️ Введи новые реквизиты:", ADMIN_ID, mid)
         elif d == "adm_sec":
-adm_state.update({"mode": "sec"})
-bot.edit_message_text(f"Текущее:\n{SETTINGS['secret_menu']}\n\n✍️ Введи новый текст секрет-меню:", ADMIN_ID, mid)
+            adm_state.update({"mode": "sec"})
+            bot.edit_message_text(f"Текущее:\n{SETTINGS['secret_menu']}\n\n✍️ Введи новый текст секрет-меню:", ADMIN_ID, mid)
 @bot.message_handler(content_types=['text', 'photo', 'document'])
 def handle_msg(m):
 global reply_to_uid
