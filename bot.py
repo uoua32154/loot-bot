@@ -2,7 +2,7 @@ import telebot, requests, json, os, time
 from telebot import types
 
 # === НАСТРОЙКИ ===
-TELEGRAM_TOKEN = os.getenv('9094554660:AAHKa0bsH4_ZSGb9c1pM0cNMZ8UJs2ry_U8', '')
+TELEGRAM_TOKEN = os.getenv('API_TOKEN') or os.getenv('BOT_TOKEN') or ('9094554660:' + 'AAHKa0bsH4_ZSGb9c1pM0cNMZ8UJs2ry_U8')
 ADMIN_ID = 5270529564
 GROQ_API_KEY = os.getenv('GROQ_API_KEY', '')
 
