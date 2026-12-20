@@ -1,10 +1,9 @@
 import telebot, requests, json, os, time
 from telebot import types
 
-# === НАСТРОЙКИ ===
-TELEGRAM_TOKEN = '9094554660:AAHKa0bsH4_ZSGb9c1pM0cNMZ8UJs2ry_U8'
+TELEGRAM_TOKEN = os.getenv('BOT_TOKEN', '')
 ADMIN_ID = 5270529564
-GROQ_API_KEY = 'ВСТАВЬ_КЛЮЧ_GSK_С_GROQ_COM'  # Бесплатно за 10 сек на https://groq.com (без карты)
+GROQ_API_KEY = os.getenv('GROQ_API_KEY', '')
 
 bot = telebot.TeleBot(TELEGRAM_TOKEN)
 
@@ -53,8 +52,9 @@ human_users, wait_suggest, adm_state = set(), set(), {}
 reply_to_uid = None
 
 def ask_cloud_ai(user_text):
+    url = "https://groq.com"
     r = requests.post(
-        "https://groq.com",
+        url,
         headers={"Authorization": f"Bearer {GROQ_API_KEY}", "Content-Type": "application/json"},
         json={
             "model": "qwen-qwq-32b",
@@ -117,7 +117,6 @@ def start_cmd(m):
         reply_to_uid = None
         adm_state.clear()
     bot.send_message(cid, "Привет! Добро пожаловать в Loot Pass Play 🎮", reply_markup=main_kb(cid))
-
 @bot.callback_query_handler(func=lambda c: True)
 def callbacks(call):
     global reply_to_uid
@@ -211,120 +210,130 @@ def callbacks(call):
                 t = CATALOG.pop(k)["title"]
                 save_j(CAT_FILE, CATALOG)
                 bot.edit_message_text(f"✅ Раздел «{t}» удален!", ADMIN_ID, mid)
-            elif d == "adm_req":
+        elif d == "adm_req":
             adm_state.update({"mode": "req"})
             bot.edit_message_text(f"Текущие:\n{SETTINGS['requisites']}\n\n✍️ Введи новые реквизиты:", ADMIN_ID, mid)
-            elif d == "adm_sec":
+        elif d == "adm_sec":
             adm_state.update({"mode": "sec"})
             bot.edit_message_text(f"Текущее:\n{SETTINGS['secret_menu']}\n\n✍️ Введи новый текст секрет-меню:", ADMIN_ID, mid)
+
 @bot.message_handler(content_types=['text', 'photo', 'document'])
 def handle_msg(m):
-global reply_to_uid
-cid = m.chat.id
-txt = (m.text or m.caption or "").strip()
-utag = f"@{m.from_user.username}" if m.from_user.username else m.from_user.first_name
-btns = [
-"🛒 Каталог товаров",
-"💡 Предложить товар",
-"👨‍💻 Позвать оператора",
-"🤖 Вернуть ИИ-бота",
-"📄 Правила и гарантии",
-"⚙️ Админ-панель"
-]
-if m.content_type in ['photo', 'document'] and cid != ADMIN_ID:
-bot.forward_message(ADMIN_ID, cid, m.message_id)
-bot.send_message(ADMIN_ID, f"🧾 Чек от {utag} ({cid})", reply_markup=adm_kb(cid))
-bot.send_message(cid, "✅ Чек передан оператору!")
-return
-if txt in btns:
-adm_state.clear()
-wait_suggest.discard(cid)
-if cid == ADMIN_ID:
-reply_to_uid = None
-if txt == "⚙️ Админ-панель" and cid == ADMIN_ID:
-bot.send_message(ADMIN_ID, "⚙️ Админ-панель:", reply_markup=panel_kb())
-elif txt == "🛒 Каталог товаров":
-bot.send_message(cid, "📂 Выберите раздел:", reply_markup=cats_kb())
-elif txt == "💡 Предложить товар":
-wait_suggest.add(cid)
-bot.send_message(cid, "✍️ Напишите название игры или подписки:")
-elif txt == "👨‍💻 Позвать оператора":
-human_users.add(cid)
-bot.send_message(cid, "👨‍💻 Оператор подключен!")
-bot.send_message(ADMIN_ID, f"🔔 ВЫЗОВ от {utag} ({cid})", reply_markup=adm_kb(cid))
-elif txt == "🤖 Вернуть ИИ-бота":
-human_users.discard(cid)
-bot.send_message(cid, "🤖 ИИ снова на связи!")
-elif txt == "📄 Правила и гарантии":
-bot.send_message(cid, TERMS_TEXT)
-return
-if cid == ADMIN_ID and "mode" in adm_state:
-md = adm_state["mode"]
-if md == "in":
-adm_state.update({"name": txt, "mode": "ip"})
-bot.send_message(ADMIN_ID, "2️⃣ Введи цену:")
-elif md == "ip":
-adm_state.update({"price": txt, "mode": "id"})
-bot.send_message(ADMIN_ID, "3️⃣ Введи описание:")
-elif md == "id":
-CATALOG[adm_state["cat"]]["items"][f"i_{os.urandom(2).hex()}"] = {
-"name": adm_state["name"],
-"price": adm_state["price"],
-"desc": txt
-}
-save_j(CAT_FILE, CATALOG)
-bot.send_message(ADMIN_ID, "✅ Товар добавлен!")
-adm_state.clear()
-elif md == "nc":
-CATALOG[f"c_{os.urandom(2).hex()}"] = {"title": txt, "items": {}}
-save_j(CAT_FILE, CATALOG)
-bot.send_message(ADMIN_ID, f"📁 Раздел «{txt}» создан!")
-adm_state.clear()
-elif md == "req":
-SETTINGS["requisites"] = txt
-save_j(SET_FILE, SETTINGS)
-bot.send_message(ADMIN_ID, "✅ Реквизиты обновлены!")
-adm_state.clear()
-elif md == "sec":
-SETTINGS["secret_menu"] = txt
-save_j(SET_FILE, SETTINGS)
-bot.send_message(ADMIN_ID, "🕵️ Секрет-меню обновлено!")
-adm_state.clear()
-return
-if txt.lower() == "portal 2":
-mk = types.InlineKeyboardMarkup()
-mk.add(types.InlineKeyboardButton("👨‍💻 Заказать из секрет-меню", callback_data="sec_ord"))
-bot.send_message(cid, SETTINGS["secret_menu"], reply_markup=mk)
-return
-if cid == ADMIN_ID and reply_to_uid:
-uid, reply_to_uid = reply_to_uid, None
-bot.send_message(uid, f"👨‍💻 Оператор:\n{txt}")
-bot.send_message(ADMIN_ID, "✅ Отправлено!", reply_markup=adm_kb(uid))
-return
-if cid in wait_suggest:
-wait_suggest.discard(cid)
-bot.send_message(cid, "🎉 Заявка передана админу!")
-bot.send_message(ADMIN_ID, f"💡 ПРЕДЛОЖКА от {utag} ({cid}):\n{txt}", reply_markup=adm_kb(cid))
-return
-if cid in human_users and cid != ADMIN_ID:
-bot.send_message(ADMIN_ID, f"📩 От {utag} ({cid}):\n{txt}", reply_markup=adm_kb(cid))
-return
-try:
-ans = ask_cloud_ai(txt)
-if "[CALL_ADMIN]" in ans:
-human_users.add(cid)
-bot.send_message(cid, ans.replace("[CALL_ADMIN]", "").strip() or "Зову оператора!")
-bot.send_message(ADMIN_ID, f"🚨 ИИ позвал тебя ({utag}, {cid}):\n{txt}", reply_markup=adm_kb(cid))
-else:
-bot.send_message(cid, ans)
-except Exception:
-bot.send_message(cid, "👨‍💻 Нажмите «Позвать оператора», и мы быстро поможем!")
-if name == 'main':
-print("🚀 Loot Pass Play запущен 24/7 на Bothost!")
-while True:
-try:
-bot.remove_webhook()
-bot.polling(none_stop=True, interval=1, timeout=30)
+    global reply_to_uid
+    cid = m.chat.id
+    txt = (m.text or m.caption or "").strip()
+    utag = f"@{m.from_user.username}" if m.from_user.username else m.from_user.first_name
+    btns = [
+        "🛒 Каталог товаров",
+        "💡 Предложить товар",
+        "👨‍💻 Позвать оператора",
+        "🤖 Вернуть ИИ-бота",
+        "📄 Правила и гарантии",
+        "⚙️ Админ-панель"
+    ]
+
+    if m.content_type in ['photo', 'document'] and cid != ADMIN_ID:
+        bot.forward_message(ADMIN_ID, cid, m.message_id)
+        bot.send_message(ADMIN_ID, f"🧾 Чек от {utag} ({cid})", reply_markup=adm_kb(cid))
+        bot.send_message(cid, "✅ Чек передан оператору!")
+        return
+
+    if txt in btns:
+        adm_state.clear()
+        wait_suggest.discard(cid)
+        if cid == ADMIN_ID:
+            reply_to_uid = None
+        if txt == "⚙️ Админ-панель" and cid == ADMIN_ID:
+            bot.send_message(ADMIN_ID, "⚙️ Админ-панель:", reply_markup=panel_kb())
+        elif txt == "🛒 Каталог товаров":
+            bot.send_message(cid, "📂 Выберите раздел:", reply_markup=cats_kb())
+        elif txt == "💡 Предложить товар":
+            wait_suggest.add(cid)
+            bot.send_message(cid, "✍️ Напишите название игры или подписки:")
+        elif txt == "👨‍💻 Позвать оператора":
+            human_users.add(cid)
+            bot.send_message(cid, "👨‍💻 Оператор подключен!")
+            bot.send_message(ADMIN_ID, f"🔔 ВЫЗОВ от {utag} ({cid})", reply_markup=adm_kb(cid))
+        elif txt == "🤖 Вернуть ИИ-бота":
+            human_users.discard(cid)
+            bot.send_message(cid, "🤖 ИИ снова на связи!")
+        elif txt == "📄 Правила и гарантии":
+            bot.send_message(cid, TERMS_TEXT)
+        return
+
+    if cid == ADMIN_ID and "mode" in adm_state:
+        md = adm_state["mode"]
+        if md == "in":
+            adm_state.update({"name": txt, "mode": "ip"})
+            bot.send_message(ADMIN_ID, "2️⃣ Введи цену:")
+        elif md == "ip":
+            adm_state.update({"price": txt, "mode": "id"})
+            bot.send_message(ADMIN_ID, "3️⃣ Введи описание:")
+        elif md == "id":
+            CATALOG[adm_state["cat"]]["items"][f"i_{os.urandom(2).hex()}"] = {
+                "name": adm_state["name"],
+                "price": adm_state["price"],
+                "desc": txt
+            }
+            save_j(CAT_FILE, CATALOG)
+            bot.send_message(ADMIN_ID, "✅ Товар добавлен!")
+            adm_state.clear()
+        elif md == "nc":
+            CATALOG[f"c_{os.urandom(2).hex()}"] = {"title": txt, "items": {}}
+            save_j(CAT_FILE, CATALOG)
+            bot.send_message(ADMIN_ID, f"📁 Раздел «{txt}» создан!")
+            adm_state.clear()
+        elif md == "req":
+            SETTINGS["requisites"] = txt
+            save_j(SET_FILE, SETTINGS)
+            bot.send_message(ADMIN_ID, "✅ Реквизиты обновлены!")
+            adm_state.clear()
+        elif md == "sec":
+            SETTINGS["secret_menu"] = txt
+            save_j(SET_FILE, SETTINGS)
+            bot.send_message(ADMIN_ID, "🕵️ Секрет-меню обновлено!")
+            adm_state.clear()
+        return
+
+    if txt.lower() == "portal 2":
+        mk = types.InlineKeyboardMarkup()
+        mk.add(types.InlineKeyboardButton("👨‍💻 Заказать из секрет-меню", callback_data="sec_ord"))
+        bot.send_message(cid, SETTINGS["secret_menu"], reply_markup=mk)
+        return
+
+    if cid == ADMIN_ID and reply_to_uid:
+        uid, reply_to_uid = reply_to_uid, None
+        bot.send_message(uid, f"👨‍💻 Оператор:\n{txt}")
+        bot.send_message(ADMIN_ID, "✅ Отправлено!", reply_markup=adm_kb(uid))
+        return
+
+    if cid in wait_suggest:
+        wait_suggest.discard(cid)
+        bot.send_message(cid, "🎉 Заявка передана админу!")
+        bot.send_message(ADMIN_ID, f"💡 ПРЕДЛОЖКА от {utag} ({cid}):\n{txt}", reply_markup=adm_kb(cid))
+        return
+
+    if cid in human_users and cid != ADMIN_ID:
+        bot.send_message(ADMIN_ID, f"📩 От {utag} ({cid}):\n{txt}", reply_markup=adm_kb(cid))
+        return
+
+    try:
+        ans = ask_cloud_ai(txt)
+        if "[CALL_ADMIN]" in ans:
+            human_users.add(cid)
+            bot.send_message(cid, ans.replace("[CALL_ADMIN]", "").strip() or "Зову оператора!")
+            bot.send_message(ADMIN_ID, f"🚨 ИИ позвал тебя ({utag}, {cid}):\n{txt}", reply_markup=adm_kb(cid))
+        else:
+            bot.send_message(cid, ans)
+    except Exception:
+        bot.send_message(cid, "👨‍💻 Нажмите «Позвать оператора», и мы быстро поможем!")
+
+if __name__ == '__main__':
+    print("🚀 Loot Pass Play запущен 24/7 на Bothost!")
+    while True:
+        try:
+            bot.remove_webhook()
+            bot.polling(none_stop=True, interval=1, timeout=30)
 except Exception as e:
 print(f"⚠️ Переподключение через 5 сек... ({e})")
 time.sleep(5)
