@@ -60,14 +60,13 @@ def ask_cloud_ai(user_text):
         "Content-Type": "application/json",
         "x-goog-api-key": GEMINI_API_KEY
     }
-    payload = {
-        "model": "gemini-4-hydrogen",
+       payload = {
+        "model": "gemini-2.5-flash",
         "system_instruction": SYS_PROMPT,
         "input": user_text
     }
-    r = requests.post(url, headers=headers, json=payload, timeout=25)
+    r = requests.post(url, headers=headers, json=payload, timeout=45)
     data = r.json()
-
     if r.status_code != 200:
         payload2 = {
             "model": "gemini-4-hydrogen",
