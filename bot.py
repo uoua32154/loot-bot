@@ -80,11 +80,15 @@ def ask_cloud_ai(user_text):
         for item in reversed(data["outputs"]):
             if item.get("type") == "text" and item.get("text"):
                 return item["text"].strip()
+            for part in item.get("content", []):
+                if isinstance(part, dict) and part.get("type") == "text" and part.get("text"):
+                    return part["text"].strip()
     if "output_text" in data:
         return data["output_text"].strip()
 
     print("ОТВЕТ GEMINI API:", data, flush=True)
     raise ValueError(str(data))
+
 def main_kb(cid):
     kb = types.ReplyKeyboardMarkup(resize_keyboard=True)
     kb.row("🛒 Каталог товаров", "💡 Предложить товар")
