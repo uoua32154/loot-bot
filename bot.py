@@ -61,7 +61,7 @@ def ask_cloud_ai(user_text):
         "x-goog-api-key": GEMINI_API_KEY
     }
     payload = {
-        "model": "gemini-2.5-flash-lite",
+        "model": "gemini-3.5-flash-lite",
         "system_instruction": SYS_PROMPT,
         "input": user_text
     }
@@ -70,7 +70,7 @@ def ask_cloud_ai(user_text):
 
     if r.status_code != 200:
         payload2 = {
-            "model": "gemini-2.5-flash-lite",
+            "model": "gemini-3.5-flash-lite",
             "input": f"{SYS_PROMPT}\n\nВопрос клиента: {user_text}"
         }
         r = requests.post(url, headers=headers, json=payload2, timeout=45)
