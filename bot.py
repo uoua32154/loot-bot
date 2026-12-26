@@ -59,7 +59,7 @@ def ask_cloud_ai(user_text):
     headers = {
         "Content-Type": "application/json",
         "x-goog-api-key": GEMINI_API_KEY
-    }
+       }
        payload = {
         "model": "gemini-2.5-flash",
         "system_instruction": SYS_PROMPT,
