@@ -338,7 +338,7 @@ def handle_msg(m):
         bot.send_message(ADMIN_ID, f"📩 От {utag} ({cid}):\n{txt}", reply_markup=adm_kb(cid))
         return
 
-    try:
+        try:
         ans = ask_cloud_ai(txt)
         if "[CALL_ADMIN]" in ans:
             human_users.add(cid)
@@ -346,18 +346,16 @@ def handle_msg(m):
             bot.send_message(ADMIN_ID, f"🚨 ИИ позвал тебя ({utag}, {cid}):\n{txt}", reply_markup=adm_kb(cid))
         else:
             bot.send_message(cid, ans)
-    except Exception:
+    except Exception as e:
+        print("ТОЧНАЯ ОШИБКА ИИ:", repr(e), flush=True)
         bot.send_message(cid, "👨‍💻 Нажмите «Позвать оператора», и мы быстро поможем!")
 
 if __name__ == '__main__':
-    print("🚀 Loot Pass Play запущен 24/7 на Bothost!")
+    print("🚀 Loot Pass Play запущен 24/7 на Bothost!", flush=True)
     while True:
         try:
             bot.remove_webhook()
             bot.polling(none_stop=True, interval=1, timeout=30)
         except Exception as e:
-            print(f"⚠️ Переподключение через 5 сек... ({e})")
+            print(f"⚠️ Переподключение через 5 сек... ({e})", flush=True)
             time.sleep(5)
-    except Exception as e:
-        print("ТОЧНАЯ ОШИБКА ИИ:", repr(e), flush=True)
-        bot.send_message(cid, "👨‍💻 Нажмите «Позвать оператора», и мы быстро поможем!")
