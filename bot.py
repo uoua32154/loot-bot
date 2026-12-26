@@ -70,7 +70,7 @@ def ask_cloud_ai(user_text):
 
     if r.status_code != 200:
         payload2 = {
-            "model": "gemini-2.5-flash",
+            "model": "gemini-2.5-flash-lite",
             "input": f"{SYS_PROMPT}\n\nВопрос клиента: {user_text}"
         }
         r = requests.post(url, headers=headers, json=payload2, timeout=45)
