@@ -340,9 +340,9 @@ def handle_msg(m):
         try:
         ans = ask_cloud_ai(txt)
         if "[CALL_ADMIN]" in ans:
-            human_users.add(cid)
-            bot.send_message(cid, ans.replace("[CALL_ADMIN]", "").strip() or "Зову оператора!")
-            bot.send_message(ADMIN_ID, f"🚨 ИИ позвал тебя ({utag}, {cid}):\n{txt}", reply_markup=adm_kb(cid))
+        human_users.add(cid)
+        bot.send_message(cid, ans.replace("[CALL_ADMIN]", "").strip() or "Зову оператора!")
+        bot.send_message(ADMIN_ID, f"🚨 ИИ позвал тебя ({utag}, {cid}):\n{txt}", reply_markup=adm_kb(cid))
         else:
             bot.send_message(cid, ans)
     except Exception as e:
