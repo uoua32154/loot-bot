@@ -61,7 +61,7 @@ def ask_cloud_ai(user_text):
         "x-goog-api-key": GEMINI_API_KEY
     }
     payload = {
-        "model": "gemini-2.5-flash",
+        "model": "gemini-2.5-flash-lite",
         "system_instruction": SYS_PROMPT,
         "input": user_text
     }
