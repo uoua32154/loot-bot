@@ -59,20 +59,21 @@ def ask_cloud_ai(user_text):
     headers = {
         "Content-Type": "application/json",
         "x-goog-api-key": GEMINI_API_KEY
-       }
-       payload = {
+    }
+    payload = {
         "model": "gemini-2.5-flash",
         "system_instruction": SYS_PROMPT,
         "input": user_text
     }
     r = requests.post(url, headers=headers, json=payload, timeout=45)
     data = r.json()
+
     if r.status_code != 200:
         payload2 = {
-            "model": "gemini-4-hydrogen",
+            "model": "gemini-2.5-flash",
             "input": f"{SYS_PROMPT}\n\nВопрос клиента: {user_text}"
         }
-        r = requests.post(url, headers=headers, json=payload2, timeout=25)
+        r = requests.post(url, headers=headers, json=payload2, timeout=45)
         data = r.json()
 
     if "outputs" in data:
@@ -82,9 +83,8 @@ def ask_cloud_ai(user_text):
     if "output_text" in data:
         return data["output_text"].strip()
 
-    print("ОТВЕТ GEMINI API:", data)
+    print("ОТВЕТ GEMINI API:", data, flush=True)
     raise ValueError(str(data))
-
 def main_kb(cid):
     kb = types.ReplyKeyboardMarkup(resize_keyboard=True)
     kb.row("🛒 Каталог товаров", "💡 Предложить товар")
