@@ -76,19 +76,24 @@ def ask_cloud_ai(user_text):
         r = requests.post(url, headers=headers, json=payload2, timeout=45)
         data = r.json()
 
-    if "outputs" in data:
-        for item in reversed(data["outputs"]):
-            if item.get("type") == "text" and item.get("text"):
-                return item["text"].strip()
-            for part in item.get("content", []):
-                if isinstance(part, dict) and part.get("type") == "text" and part.get("text"):
-                    return part["text"].strip()
-    if "output_text" in data:
-        return data["output_text"].strip()
+    def find_text(obj):
+        found = []
+        if isinstance(obj, dict):
+            if obj.get("type") == "text" and isinstance(obj.get("text"), str):
+                found.append(obj["text"])
+            for v in obj.values():
+                found.extend(find_text(v))
+        elif isinstance(obj, list):
+            for x in obj:
+                found.extend(find_text(x))
+        return found
+
+    texts = find_text(data)
+    if texts:
+        return texts[-1].strip()
 
     print("ОТВЕТ GEMINI API:", data, flush=True)
     raise ValueError(str(data))
-
 def main_kb(cid):
     kb = types.ReplyKeyboardMarkup(resize_keyboard=True)
     kb.row("🛒 Каталог товаров", "💡 Предложить товар")
