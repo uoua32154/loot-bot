@@ -337,12 +337,12 @@ def handle_msg(m):
     if cid in human_users and cid != ADMIN_ID:
         bot.send_message(ADMIN_ID, f"📩 От {utag} ({cid}):\n{txt}", reply_markup=adm_kb(cid))
         return
-        try:
+    try:
         ans = ask_cloud_ai(txt)
         if "[CALL_ADMIN]" in ans:
-        human_users.add(cid)
-        bot.send_message(cid, ans.replace("[CALL_ADMIN]", "").strip() or "Зову оператора!")
-        bot.send_message(ADMIN_ID, f"🚨 ИИ позвал тебя ({utag}, {cid}):\n{txt}", reply_markup=adm_kb(cid))
+            human_users.add(cid)
+            bot.send_message(cid, ans.replace("[CALL_ADMIN]", "").strip() or "Зову оператора!")
+            bot.send_message(ADMIN_ID, f"🚨 ИИ позвал тебя ({utag}, {cid}):\n{txt}", reply_markup=adm_kb(cid))
         else:
             bot.send_message(cid, ans)
     except Exception as e:
