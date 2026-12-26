@@ -337,7 +337,7 @@ def handle_msg(m):
     if cid in human_users and cid != ADMIN_ID:
         bot.send_message(ADMIN_ID, f"📩 От {utag} ({cid}):\n{txt}", reply_markup=adm_kb(cid))
         return
-        try:
+    try:
         ans = ask_cloud_ai(txt)
         if "[CALL_ADMIN]" in ans:
             human_users.add(cid)
