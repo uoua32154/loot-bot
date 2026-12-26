@@ -358,3 +358,6 @@ if __name__ == '__main__':
         except Exception as e:
             print(f"⚠️ Переподключение через 5 сек... ({e})")
             time.sleep(5)
+    except Exception as e:
+        print("ТОЧНАЯ ОШИБКА ИИ:", repr(e), flush=True)
+        bot.send_message(cid, "👨‍💻 Нажмите «Позвать оператора», и мы быстро поможем!")
